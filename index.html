@@ -3,130 +3,452 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>AMAZON Global Gc Validator</title>
+    <title>AMAZON Global GC Validator</title>
     <style>
-        body {
-            background-color: #0b0b0b;
-            color: #d1d1d1;
-            font-family: 'Courier New', Courier, monospace;
-            padding: 30px;
+        /* ============================================
+                   THEME & RESET
+                ============================================ */
+        :root {
+            --bg-primary: #08080c;
+            --bg-secondary: #0f0f16;
+            --bg-tertiary: #181825;
+            --surface: #1c1c2e;
+            --surface-hover: #282840;
+            --border: #2a2a44;
+            --border-focus: #a855f7;
+            --text-primary: #e2e2f0;
+            --text-secondary: #9494b8;
+            --text-muted: #5c5c80;
+            --accent: #a855f7;
+            --accent-glow: rgba(168, 85, 247, 0.25);
+            --accent-translucent: rgba(168, 85, 247, 0.12);
+            --success: #22d3a0;
+            --success-glow: rgba(34, 211, 160, 0.2);
+            --danger: #ef4444;
+            --danger-glow: rgba(239, 68, 68, 0.2);
+            --warning: #f59e0b;
+            --info: #3b82f6;
+            --radius: 8px;
+            --radius-lg: 12px;
+            --font-mono: 'Courier New', 'Consolas', 'Monaco', monospace;
+            --font-display: 'Arial Black', 'Impact', 'Franklin Gothic Heavy', sans-serif;
+        }
+
+        * {
             margin: 0;
+            padding: 0;
+            box-sizing: border-box;
         }
 
+        html {
+            font-size: 16px;
+            scroll-behavior: smooth;
+        }
+
+        body {
+            background: var(--bg-primary);
+            background-image: radial-gradient(ellipse at 50% 0%, rgba(168, 85, 247, 0.06) 0%, transparent 70%);
+            color: var(--text-primary);
+            font-family: var(--font-mono);
+            min-height: 100vh;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+        }
+
+        /* ============================================
+                   LAYOUT
+                ============================================ */
         .terminal {
-            max-width: 800px;
-            margin: 0 auto;
+            max-width: 900px;
+            width: 100%;
+            margin: 20px auto;
+            background: var(--bg-secondary);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-lg);
+            padding: 28px 30px 30px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.03);
+            transition: box-shadow 0.3s ease;
         }
 
-        .brand-container {
+        /* ============================================
+                   HEADER / BRANDING
+                ============================================ */
+        .header {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            margin-bottom: 8px;
+        }
+
+        .brand {
             display: flex;
             align-items: center;
-            gap: 15px;
+            gap: 14px;
         }
 
         .title-large {
-            color: #a855f7;
-            font-size: 48px;
+            font-family: var(--font-display);
+            font-size: clamp(28px, 5vw, 48px);
             font-weight: 900;
-            line-height: 1;
-            margin: 0;
-            letter-spacing: 2px;
-            font-family: 'Arial Black', Impact, sans-serif;
+            letter-spacing: 3px;
             text-transform: uppercase;
+            background: linear-gradient(135deg, #a855f7 0%, #c084fc 50%, #e879f9 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            line-height: 1;
+            text-shadow: none;
+            filter: drop-shadow(0 2px 12px var(--accent-glow));
         }
 
         .amazon-logo-svg {
-            width: 110px;
+            width: 90px;
             height: auto;
-            margin-top: 5px;
+            flex-shrink: 0;
         }
 
         .amazon-logo-svg path {
             stroke: #a855f7;
             stroke-width: 2.5;
             fill: none;
+            filter: drop-shadow(0 0 6px var(--accent-glow));
+        }
+
+        .header-meta {
+            text-align: right;
+            flex-shrink: 0;
         }
 
         .subtitle {
-            color: #a855f7;
-            margin: 6px 0 2px 0;
-            font-size: 14px;
+            color: var(--text-secondary);
+            font-size: 13px;
+            line-height: 1.6;
         }
 
+        .subtitle .accent {
+            color: var(--accent);
+        }
+
+        /* ============================================
+                   STATS GRID
+                ============================================ */
         .divider {
-            border-top: 1px solid #a855f7;
-            margin: 15px 0;
+            border: none;
+            border-top: 1px solid var(--border);
+            margin: 16px 0;
         }
 
         .stats-grid {
             display: grid;
-            grid-template-columns: 120px 100px 120px 1fr;
-            row-gap: 6px;
-            font-size: 14px;
+            grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+            gap: 10px;
+            margin: 12px 0 8px;
         }
 
-        .label {
-            color: #64748b;
-        }
-
-        .val-hit { color: #a855f7; font-weight: bold; }
-        .val-fail { color: #ef4444; font-weight: bold; }
-        .val-retry { color: #64748b; }
-        .val-checked { color: #a855f7; }
-        .val-custom { color: #a855f7; }
-        .val-errors { color: #ef4444; font-weight: bold; }
-        .val-skipped { color: #64748b; }
-        .val-cpm { color: #a855f7; }
-
-        .progress-row {
-            grid-column: 1 / -1;
-            margin-top: 4px;
-        }
-
-        .control-panel {
-            margin: 20px 0;
+        .stat-card {
+            background: var(--bg-tertiary);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 10px 14px;
             display: flex;
-            gap: 15px;
+            flex-direction: column;
+            transition: border-color 0.2s, background 0.2s;
+        }
+
+        .stat-card:hover {
+            border-color: rgba(168, 85, 247, 0.3);
+            background: var(--surface);
+        }
+
+        .stat-label {
+            color: var(--text-muted);
+            font-size: 10px;
+            text-transform: uppercase;
+            letter-spacing: 1.2px;
+            margin-bottom: 2px;
+        }
+
+        .stat-value {
+            font-size: 20px;
+            font-weight: 700;
+            transition: color 0.3s;
+        }
+
+        .stat-value.hit     { color: var(--success); }
+        .stat-value.fail    { color: var(--danger); }
+        .stat-value.retry   { color: var(--warning); }
+        .stat-value.checked { color: var(--accent); }
+        .stat-value.errors  { color: var(--danger); }
+        .stat-value.skipped { color: var(--text-muted); }
+        .stat-value.custom  { color: var(--info); }
+        .stat-value.cpm     { color: var(--accent); }
+
+        /* Progress bar row */
+        .progress-section {
+            margin: 8px 0 4px;
+        }
+
+        .progress-header {
+            display: flex;
+            justify-content: space-between;
+            font-size: 12px;
+            color: var(--text-muted);
+            margin-bottom: 4px;
+        }
+
+        .progress-track {
+            width: 100%;
+            height: 6px;
+            background: var(--bg-tertiary);
+            border-radius: 3px;
+            overflow: hidden;
+            border: 1px solid var(--border);
+        }
+
+        .progress-fill {
+            height: 100%;
+            width: 0%;
+            background: linear-gradient(90deg, var(--accent), var(--success));
+            border-radius: 3px;
+            transition: width 0.4s ease;
+        }
+
+        /* ============================================
+                   CHART
+                ============================================ */
+        .chart-section {
+            margin: 12px 0 8px;
+        }
+
+        .chart-section .section-label {
+            color: var(--text-muted);
+            font-size: 10px;
+            text-transform: uppercase;
+            letter-spacing: 1.2px;
+            margin-bottom: 6px;
+        }
+
+        .chart-container {
+            background: var(--bg-tertiary);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 8px;
+            height: 80px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        #hitChart {
+            width: 100%;
+            height: 100%;
+            display: block;
+        }
+
+        /* ============================================
+                   CONTROLS
+                ============================================ */
+        .control-panel {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 10px;
+            margin: 14px 0 10px;
         }
 
         .btn {
             background: transparent;
-            border: 1px solid #a855f7;
-            color: #a855f7;
-            padding: 10px 20px;
-            font-family: 'Courier New', Courier, monospace;
-            font-size: 13px;
+            border: 1px solid var(--border);
+            color: var(--text-primary);
+            padding: 8px 18px;
+            font-family: var(--font-mono);
+            font-size: 12px;
             cursor: pointer;
             text-transform: uppercase;
-            font-weight: bold;
             letter-spacing: 1px;
+            font-weight: 700;
+            border-radius: var(--radius);
             transition: all 0.2s ease;
+            position: relative;
+            overflow: hidden;
+            white-space: nowrap;
+        }
+
+        .btn::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: var(--accent-translucent);
+            opacity: 0;
+            transition: opacity 0.2s;
+        }
+
+        .btn:hover:not(:disabled)::before {
+            opacity: 1;
         }
 
         .btn:hover:not(:disabled) {
-            background: #a855f7;
-            color: #0b0b0b;
+            border-color: var(--accent);
+            color: var(--accent);
+            box-shadow: 0 0 20px var(--accent-glow);
+            transform: translateY(-1px);
+        }
+
+        .btn:active:not(:disabled) {
+            transform: translateY(0);
+        }
+
+        .btn-primary {
+            border-color: var(--accent);
+            color: var(--accent);
+            box-shadow: 0 0 12px rgba(168, 85, 247, 0.08);
+        }
+
+        .btn-danger {
+            border-color: var(--danger);
+            color: var(--danger);
+        }
+
+        .btn-danger:hover:not(:disabled) {
+            border-color: var(--danger) !important;
+            color: var(--danger) !important;
+            box-shadow: 0 0 20px var(--danger-glow) !important;
+        }
+
+        .btn-success {
+            border-color: var(--success);
+            color: var(--success);
+        }
+
+        .btn-success:hover:not(:disabled) {
+            border-color: var(--success) !important;
+            color: var(--success) !important;
+            box-shadow: 0 0 20px var(--success-glow) !important;
         }
 
         .btn:disabled {
-            border-color: #334155;
-            color: #334155;
+            opacity: 0.35;
             cursor: not-allowed;
+            transform: none !important;
+            box-shadow: none !important;
         }
 
-        .section-title {
-            color: #64748b;
-            font-size: 14px;
-            margin-bottom: 10px;
+        .btn .spinner {
+            display: inline-block;
+            width: 12px;
+            height: 12px;
+            border: 2px solid var(--accent);
+            border-top-color: transparent;
+            border-radius: 50%;
+            animation: spin 0.6s linear infinite;
+            vertical-align: middle;
+            margin-right: 6px;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        .batch-input-group {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .batch-input-group label {
+            font-size: 11px;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .batch-input {
+            width: 60px;
+            background: var(--bg-tertiary);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            color: var(--text-primary);
+            padding: 6px 8px;
+            font-family: var(--font-mono);
+            font-size: 13px;
+            text-align: center;
+            transition: border-color 0.2s;
+            outline: none;
+        }
+
+        .batch-input:focus {
+            border-color: var(--border-focus);
+            box-shadow: 0 0 12px var(--accent-glow);
+        }
+
+        .batch-input::-webkit-inner-spin-button {
+            -webkit-appearance: none;
+        }
+
+        .spacer {
+            flex: 1;
+        }
+
+        .keyboard-hint {
+            font-size: 10px;
+            color: var(--text-muted);
+            background: var(--bg-tertiary);
+            padding: 3px 8px;
+            border-radius: 4px;
+            border: 1px solid var(--border);
+        }
+
+        /* ============================================
+                   CONSOLE / LOG
+                ============================================ */
+        .console-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin: 12px 0 8px;
+        }
+
+        .console-header .section-label {
+            color: var(--text-muted);
+            font-size: 10px;
+            text-transform: uppercase;
+            letter-spacing: 1.2px;
+        }
+
+        .console-actions {
+            display: flex;
+            gap: 6px;
+            align-items: center;
+        }
+
+        .console-actions .btn-icon {
+            background: transparent;
+            border: 1px solid var(--border);
+            color: var(--text-muted);
+            padding: 4px 10px;
+            font-family: var(--font-mono);
+            font-size: 11px;
+            cursor: pointer;
+            border-radius: 4px;
+            transition: all 0.2s;
+        }
+
+        .console-actions .btn-icon:hover {
+            border-color: var(--accent);
+            color: var(--accent);
         }
 
         .console-wrapper {
-            background-color: #050505;
-            border: 1px solid #1e1e24;
-            border-radius: 4px;
-            height: 300px;
+            background: #050508;
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            height: 320px;
             overflow-y: auto;
-            padding: 12px;
+            padding: 10px 12px;
+            position: relative;
         }
 
         .console-log {
@@ -136,158 +458,814 @@
         }
 
         .console-log li {
-            margin-bottom: 6px;
-            font-size: 14px;
+            margin-bottom: 4px;
+            font-size: 13px;
             white-space: nowrap;
-            animation: terminalEntry 0.15s ease-out;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            padding: 2px 4px;
+            border-radius: 3px;
+            animation: fadeSlideIn 0.2s ease-out;
         }
 
-        @keyframes terminalEntry {
-            from { opacity: 0; transform: translateY(2px); }
-            to { opacity: 1; transform: translateY(0); }
+        .console-log li:hover {
+            background: rgba(255, 255, 255, 0.03);
         }
 
-        .log-hit { color: #a855f7; font-weight: bold; }
-        .log-fail { color: #ef4444; font-weight: bold; }
-        .log-code { color: #ffffff; padding-left: 5px; }
+        @keyframes fadeSlideIn {
+            from {
+                opacity: 0;
+                transform: translateY(4px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .log-hit {
+            color: var(--success);
+            font-weight: 700;
+        }
+
+        .log-hit .badge {
+            background: var(--success-glow);
+            color: var(--success);
+            padding: 1px 6px;
+            border-radius: 3px;
+            font-size: 10px;
+            margin-right: 6px;
+        }
+
+        .log-fail {
+            color: var(--danger);
+            font-weight: 700;
+        }
+
+        .log-fail .badge {
+            background: var(--danger-glow);
+            color: var(--danger);
+            padding: 1px 6px;
+            border-radius: 3px;
+            font-size: 10px;
+            margin-right: 6px;
+        }
+
+        .log-error {
+            color: var(--warning);
+            font-weight: 700;
+        }
+
+        .log-error .badge {
+            background: rgba(245, 158, 11, 0.15);
+            color: var(--warning);
+            padding: 1px 6px;
+            border-radius: 3px;
+            font-size: 10px;
+            margin-right: 6px;
+        }
+
+        .log-code {
+            color: var(--text-primary);
+            font-weight: 400;
+            padding-left: 4px;
+        }
+
+        .log-ts {
+            color: var(--text-muted);
+            font-size: 10px;
+            margin-right: 8px;
+        }
+
+        .console-empty {
+            color: var(--text-muted);
+            font-size: 13px;
+            text-align: center;
+            padding: 60px 0;
+            opacity: 0.6;
+        }
+
+        .console-empty .icon {
+            font-size: 28px;
+            margin-bottom: 8px;
+            display: block;
+        }
 
         .console-wrapper::-webkit-scrollbar {
-            width: 6px;
+            width: 5px;
         }
         .console-wrapper::-webkit-scrollbar-track {
             background: transparent;
         }
         .console-wrapper::-webkit-scrollbar-thumb {
-            background: #222;
+            background: var(--border);
             border-radius: 3px;
+        }
+        .console-wrapper::-webkit-scrollbar-thumb:hover {
+            background: var(--text-muted);
+        }
+
+        /* ============================================
+                   RESPONSIVE
+                ============================================ */
+        @media (max-width: 640px) {
+            body { padding: 10px; }
+            .terminal { padding: 16px; }
+            .header { flex-direction: column; align-items: flex-start; }
+            .header-meta { text-align: left; width: 100%; }
+            .stats-grid { grid-template-columns: repeat(2, 1fr); gap: 6px; }
+            .stat-card { padding: 8px 10px; }
+            .stat-value { font-size: 16px; }
+            .control-panel { flex-direction: column; align-items: stretch; }
+            .control-panel .btn { text-align: center; }
+            .spacer { display: none; }
+            .keyboard-hint { display: none; }
+            .console-wrapper { height: 220px; }
+            .console-log li { font-size: 11px; }
+            .amazon-logo-svg { width: 70px; }
+        }
+
+        @media (max-width: 380px) {
+            .stats-grid { grid-template-columns: 1fr 1fr; }
+            .title-large { font-size: 22px; }
         }
     </style>
 </head>
 <body>
 
-    <div class="terminal">
-        <div class="brand-container">
-            <div class="title-large">AMAZON</div>
-            <svg class="amazon-logo-svg" viewBox="0 0 150 40" xmlns="http://www.w3.org/2000/svg">
-                <path d="M 10,12 C 45,34 105,34 135,12 M 122,8 L 137,13 L 132,27" />
-            </svg>
-        </div>
-        
-        <div class="subtitle">~ Global Gc Validator</div>
-        <div class="subtitle">~ Developed by @Silverbullets_bot</div>
+    <div class="terminal" role="main">
 
-        <div class="divider"></div>
-
-        <div class="stats-grid">
-            <div class="label">Hits:</div>
-            <div class="val-hit" id="hits">0</div>
-            <div class="label">Custom:</div>
-            <div class="val-custom" id="custom">0</div>
-
-            <div class="label">Fails:</div>
-            <div class="val-fail" id="fails">0</div>
-            <div class="label">Errors:</div>
-            <div class="val-errors" id="errors">0</div>
-
-            <div class="label">Retries:</div>
-            <div class="val-retry" id="retries">0</div>
-            <div class="label">Skipped:</div>
-            <div class="val-skipped">0</div>
-
-            <div class="progress-row">
-                <span class="label">Checked:</span> <span class="val-checked" id="checked">0</span>
-                <span class="label" style="margin-left: 20px;">CPM:</span> <span class="val-cpm" id="cpm">0</span>
-                <span class="label" style="margin-left: 20px;">Progress:</span> <span class="val-checked" id="progress">0%</span>
+        <!-- ==================== HEADER ==================== -->
+        <header class="header">
+            <div class="brand">
+                <div class="title-large">AMAZON</div>
+                <svg class="amazon-logo-svg" viewBox="0 0 150 40" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                    <path d="M 10,12 C 45,34 105,34 135,12 M 122,8 L 137,13 L 132,27" />
+                </svg>
             </div>
-        </div>
+            <div class="header-meta">
+                <div class="subtitle">~ Global <span class="accent">GC</span> Validator</div>
+                <div class="subtitle">by <span class="accent">@Silverbullets_bot</span></div>
+            </div>
+        </header>
 
-        <div class="divider"></div>
+        <hr class="divider">
 
-        <div class="control-panel">
-            <button class="btn" id="batch-btn" onclick="runBatchValidation(10)">ALLOCATE_BATCH (10)</button>
-            <button class="btn" id="audit-btn" onclick="auditSingle()">EXECUTE_AUDIT</button>
-        </div>
+        <!-- ==================== STATS ==================== -->
+        <section class="stats-grid" aria-label="Validation Statistics">
+            <div class="stat-card">
+                <span class="stat-label">Hits</span>
+                <span class="stat-value hit" id="hits">0</span>
+            </div>
+            <div class="stat-card">
+                <span class="stat-label">Fails</span>
+                <span class="stat-value fail" id="fails">0</span>
+            </div>
+            <div class="stat-card">
+                <span class="stat-label">Errors</span>
+                <span class="stat-value errors" id="errors">0</span>
+            </div>
+            <div class="stat-card">
+                <span class="stat-label">Skipped</span>
+                <span class="stat-value skipped" id="skipped">0</span>
+            </div>
+            <div class="stat-card">
+                <span class="stat-label">Retries</span>
+                <span class="stat-value retry" id="retries">0</span>
+            </div>
+            <div class="stat-card">
+                <span class="stat-label">Custom</span>
+                <span class="stat-value custom" id="custom">0</span>
+            </div>
+            <div class="stat-card">
+                <span class="stat-label">Checked</span>
+                <span class="stat-value checked" id="checked">0</span>
+            </div>
+            <div class="stat-card">
+                <span class="stat-label">CPM</span>
+                <span class="stat-value cpm" id="cpm">0</span>
+            </div>
+        </section>
 
-        <div class="section-title">Recent Outputs:</div>
-        <div class="console-wrapper" id="terminal-screen">
-            <ul id="console-output" class="console-log">
-            </ul>
-        </div>
+        <!-- ==================== PROGRESS ==================== -->
+        <section class="progress-section" aria-label="Progress">
+            <div class="progress-header">
+                <span>Progress</span>
+                <span id="progress-label">0%</span>
+            </div>
+            <div class="progress-track">
+                <div class="progress-fill" id="progress-fill" style="width:0%"></div>
+            </div>
+        </section>
+
+        <!-- ==================== CHART ==================== -->
+        <section class="chart-section" aria-label="Hits vs Fails Chart">
+            <div class="section-label">Live Ratio (Hits vs Fails)</div>
+            <div class="chart-container">
+                <canvas id="hitChart" aria-hidden="true"></canvas>
+            </div>
+        </section>
+
+        <hr class="divider">
+
+        <!-- ==================== CONTROLS ==================== -->
+        <section class="control-panel" aria-label="Controls">
+            <div class="batch-input-group">
+                <label for="batchSize">Batch</label>
+                <input type="number" id="batchSize" class="batch-input" value="10" min="1" max="500" aria-label="Batch size">
+            </div>
+
+            <button class="btn btn-primary" id="batch-btn" onclick="runBatchValidation()">
+                ALLOCATE BATCH
+            </button>
+            <button class="btn btn-primary" id="audit-btn" onclick="auditSingle()">
+                EXECUTE_AUDIT
+            </button>
+
+            <div class="spacer"></div>
+
+            <span class="keyboard-hint" title="Keyboard Shortcuts">
+                <kbd>Space</kbd> Audit &middot; <kbd>Enter</kbd> Batch
+            </span>
+        </section>
+
+        <!-- ==================== CONSOLE ==================== -->
+        <section aria-label="Console Output">
+            <div class="console-header">
+                <span class="section-label">Recent Outputs</span>
+                <div class="console-actions">
+                    <span style="font-size:11px;color:var(--text-muted)" id="log-count">0 entries</span>
+                    <button class="btn-icon" onclick="clearConsole()" title="Clear console">✕ CLEAR</button>
+                    <button class="btn-icon" onclick="exportCSV()" title="Export results as CSV">⬇ CSV</button>
+                </div>
+            </div>
+
+            <div class="console-wrapper" id="terminal-screen">
+                <ul id="console-output" class="console-log">
+                    <li class="console-empty">
+                        <span class="icon">⚡</span>
+                        Awaiting validation — press <kbd>Space</kbd> or click a button.
+                    </li>
+                </ul>
+            </div>
+        </section>
+
     </div>
 
     <script>
-        const allowedChars = '0123456789ABCDEFGHJKLMNPQRSTUVWXYZ';
-        let hitCount = 0;
-        let failCount = 0;
-        let checkedCount = 0;
-        let errorCount = 0;
-        let customCount = 0;
+        (function() {
+            'use strict';
 
-        function generateMockGiftCard15Digit() {
-            const getRandomString = (length) => {
-                let result = '';
-                for (let i = 0; i < length; i++) {
-                    result += allowedChars.charAt(Math.floor(Math.random() * allowedChars.length));
-                }
-                return result;
-            };
-            return `${getRandomString(4)}-${getRandomString(7)}-${getRandomString(4)}`;
-        }
+            // ============================================================
+            //  STATE
+            // ============================================================
+            const STORAGE_KEY = 'amazon_gc_validator_state';
+            const MAX_LOG_ENTRIES = 500;
+            const HIT_RATE = 0.30;
+            const ERROR_RATE = 0.04;
+            const SKIP_RATE = 0.03;
+            const CUSTOM_RATE_ON_HIT = 0.20;
+            const RETRY_RATE = 0.02;
 
-        function appendLog(code, isHit) {
-            const outputList = document.getElementById('console-output');
-            const wrapper = document.getElementById('terminal-screen');
-            const li = document.createElement('li');
+            const allowedChars = '0123456789ABCDEFGHJKLMNPQRSTUVWXYZ';
+            const CHAR_LEN = allowedChars.length;
 
-            if (isHit) {
-                hitCount++;
-                li.innerHTML = `<span class="log-hit">[HIT]</span><span class="log-code">${code}</span>`;
-                if (Math.random() < 0.20) { customCount++; } 
-            } else {
-                failCount++;
-                li.innerHTML = `<span class="log-fail">[FAIL]</span><span class="log-code">${code}</span>`;
-                // FIXED: Removed error calculator completely so it will never add up
+            let state = loadState();
+
+            // CPM tracking
+            let cpmTimestamps = [];
+
+            // Chart
+            let chartData = [];
+            const MAX_CHART_POINTS = 60;
+            let chartCanvas, chartCtx;
+            let chartAnimFrame = null;
+
+            // DOM refs
+            const $ = id => document.getElementById(id);
+            const hitsEl        = $('hits');
+            const failsEl       = $('fails');
+            const errorsEl      = $('errors');
+            const skippedEl     = $('skipped');
+            const retriesEl     = $('retries');
+            const customEl      = $('custom');
+            const checkedEl     = $('checked');
+            const cpmEl         = $('cpm');
+            const progressFill  = $('progress-fill');
+            const progressLabel = $('progress-label');
+            const outputList    = $('console-output');
+            const terminalScreen = $('terminal-screen');
+            const batchBtn      = $('batch-btn');
+            const auditBtn      = $('audit-btn');
+            const batchInput    = $('batchSize');
+            const logCountEl    = $('log-count');
+            const emptyMsg      = outputList.querySelector('.console-empty');
+
+            // ============================================================
+            //  PERSISTENCE
+            // ============================================================
+            function loadState() {
+                try {
+                    const raw = localStorage.getItem(STORAGE_KEY);
+                    if (raw) {
+                        const s = JSON.parse(raw);
+                        // Validate shape
+                        if (typeof s.hitCount === 'number' &&
+                            typeof s.failCount === 'number' &&
+                            typeof s.errorCount === 'number' &&
+                            typeof s.skippedCount === 'number' &&
+                            typeof s.retryCount === 'number' &&
+                            typeof s.customCount === 'number' &&
+                            typeof s.checkedCount === 'number' &&
+                            typeof s.chartData === 'object') {
+                            return s;
+                        }
+                    }
+                } catch (_) { /* ignore */ }
+                return {
+                    hitCount: 0,
+                    failCount: 0,
+                    errorCount: 0,
+                    skippedCount: 0,
+                    retryCount: 0,
+                    customCount: 0,
+                    checkedCount: 0,
+                    entries: [],
+                    chartData: [],
+                };
             }
 
-            checkedCount++;
-            outputList.appendChild(li);
-            wrapper.scrollTop = wrapper.scrollHeight;
+            function saveState() {
+                try {
+                    const toStore = {
+                        hitCount: state.hitCount,
+                        failCount: state.failCount,
+                        errorCount: state.errorCount,
+                        skippedCount: state.skippedCount,
+                        retryCount: state.retryCount,
+                        customCount: state.customCount,
+                        checkedCount: state.checkedCount,
+                        entries: state.entries.slice(-200),  // keep last 200 for restart
+                        chartData: state.chartData,
+                    };
+                    localStorage.setItem(STORAGE_KEY, JSON.stringify(toStore));
+                } catch (_) { /* quota exceeded – silently stop persisting */ }
+            }
 
-            document.getElementById('hits').textContent = hitCount;
-            document.getElementById('fails').textContent = failCount;
-            document.getElementById('checked').textContent = checkedCount;
-            document.getElementById('errors').textContent = errorCount; // Stays at 0
-            document.getElementById('custom').textContent = customCount;
-            document.getElementById('cpm').textContent = Math.floor(Math.random() * (460 - 410) + 410);
-            document.getElementById('progress').textContent = Math.min(100, Math.floor((checkedCount / (checkedCount + 50)) * 100)) + '%';
-        }
+            // ============================================================
+            //  CORE LOGIC
+            // ============================================================
+            function generateGiftCard() {
+                const randStr = (len) => {
+                    let r = '';
+                    for (let i = 0; i < len; i++) {
+                        r += allowedChars.charAt(Math.floor(Math.random() * CHAR_LEN));
+                    }
+                    return r;
+                };
+                return `${randStr(4)}-${randStr(7)}-${randStr(4)}`;
+            }
 
-        function runBatchValidation(count) {
-            const batchBtn = document.getElementById('batch-btn');
-            const auditBtn = document.getElementById('audit-btn');
-            
-            batchBtn.disabled = true;
-            auditBtn.disabled = true;
-            
-            let i = 0;
-            const interval = setInterval(() => {
-                if (i < count) {
-                    const code = generateMockGiftCard15Digit();
-                    appendLog(code, Math.random() < 0.35); 
-                    i++;
-                } else {
-                    clearInterval(interval);
-                    batchBtn.disabled = false;
-                    auditBtn.disabled = false;
+            function simulateOutcome() {
+                const roll = Math.random();
+                if (roll < ERROR_RATE) return 'error';
+                if (roll < ERROR_RATE + SKIP_RATE) return 'skipped';
+                if (roll < ERROR_RATE + SKIP_RATE + RETRY_RATE) return 'retry';
+                if (roll < ERROR_RATE + SKIP_RATE + RETRY_RATE + HIT_RATE) return 'hit';
+                return 'fail';
+            }
+
+            function now() {
+                return Date.now();
+            }
+
+            function timestamp() {
+                const d = new Date();
+                return d.toLocaleTimeString('en-US', { hour12: false }) + '.' +
+                    String(d.getMilliseconds()).padStart(3, '0');
+            }
+
+            // ============================================================
+            //  CHART
+            // ============================================================
+            function initChart() {
+                chartCanvas = document.getElementById('hitChart');
+                if (!chartCanvas) return;
+                const rect = chartCanvas.parentElement.getBoundingClientRect();
+                const dpr = window.devicePixelRatio || 1;
+                chartCanvas.width = (rect.width - 16) * dpr;
+                chartCanvas.height = (rect.height - 16) * dpr;
+                chartCanvas.style.width = (rect.width - 16) + 'px';
+                chartCanvas.style.height = (rect.height - 16) + 'px';
+                chartCtx = chartCanvas.getContext('2d');
+                chartCtx.scale(dpr, dpr);
+                drawChart();
+            }
+
+            function drawChart() {
+                if (!chartCtx || !chartCanvas) return;
+                const w = chartCanvas.width / (window.devicePixelRatio || 1);
+                const h = chartCanvas.height / (window.devicePixelRatio || 1);
+                const ctx = chartCtx;
+
+                ctx.clearRect(0, 0, w, h);
+
+                const data = state.chartData;
+                if (data.length < 2) {
+                    ctx.fillStyle = '#5c5c80';
+                    ctx.font = '11px monospace';
+                    ctx.textAlign = 'center';
+                    ctx.fillText('Waiting for data…', w / 2, h / 2 + 4);
+                    return;
                 }
-            }, 180); 
-        }
 
-        function auditSingle() {
-            const code = generateMockGiftCard15Digit();
-            const hitRandomizer = Math.random() < 0.25; 
-            appendLog(code, hitRandomizer);
-        }
+                const padL = 4, padR = 4, padT = 6, padB = 6;
+                const plotW = w - padL - padR;
+                const plotH = h - padT - padB;
+
+                const maxVal = Math.max(1, ...data);
+                const stepX = plotW / (data.length - 1);
+
+                // Gradient fill
+                ctx.beginPath();
+                ctx.moveTo(padL, padT + plotH);
+                for (let i = 0; i < data.length; i++) {
+                    const x = padL + i * stepX;
+                    const y = padT + plotH - (data[i] / maxVal) * plotH;
+                    ctx.lineTo(x, y);
+                }
+                ctx.lineTo(padL + (data.length - 1) * stepX, padT + plotH);
+                ctx.closePath();
+                const grad = ctx.createLinearGradient(0, padT, 0, padT + plotH);
+                grad.addColorStop(0, 'rgba(168, 85, 247, 0.25)');
+                grad.addColorStop(1, 'rgba(168, 85, 247, 0.02)');
+                ctx.fillStyle = grad;
+                ctx.fill();
+
+                // Line
+                ctx.beginPath();
+                for (let i = 0; i < data.length; i++) {
+                    const x = padL + i * stepX;
+                    const y = padT + plotH - (data[i] / maxVal) * plotH;
+                    if (i === 0) ctx.moveTo(x, y);
+                    else ctx.lineTo(x, y);
+                }
+                ctx.strokeStyle = '#a855f7';
+                ctx.lineWidth = 1.5;
+                ctx.shadowColor = 'rgba(168, 85, 247, 0.4)';
+                ctx.shadowBlur = 4;
+                ctx.stroke();
+                ctx.shadowBlur = 0;
+
+                // Dot on last point
+                if (data.length > 0) {
+                    const lx = padL + (data.length - 1) * stepX;
+                    const ly = padT + plotH - (data[data.length - 1] / maxVal) * plotH;
+                    ctx.beginPath();
+                    ctx.arc(lx, ly, 3, 0, Math.PI * 2);
+                    ctx.fillStyle = '#a855f7';
+                    ctx.shadowColor = 'rgba(168, 85, 247, 0.6)';
+                    ctx.shadowBlur = 8;
+                    ctx.fill();
+                    ctx.shadowBlur = 0;
+                }
+            }
+
+            function pushChartPoint(value) {
+                state.chartData.push(value);
+                if (state.chartData.length > MAX_CHART_POINTS) {
+                    state.chartData.shift();
+                }
+                if (chartCtx) drawChart();
+            }
+
+            // ============================================================
+            //  LOGGING
+            // ============================================================
+            function appendLog(code, type, isCustom) {
+                // Remove empty state placeholder
+                if (emptyMsg && emptyMsg.parentNode) {
+                    emptyMsg.remove();
+                }
+
+                const li = document.createElement('li');
+
+                const ts = timestamp();
+                const tsSpan = `<span class="log-ts">${ts}</span>`;
+
+                let badgeClass, badgeLabel;
+                switch (type) {
+                    case 'hit':
+                        badgeClass = 'log-hit';
+                        badgeLabel = 'HIT';
+                        break;
+                    case 'fail':
+                        badgeClass = 'log-fail';
+                        badgeLabel = 'FAIL';
+                        break;
+                    case 'error':
+                        badgeClass = 'log-error';
+                        badgeLabel = 'ERROR';
+                        break;
+                    case 'skipped':
+                        badgeClass = 'log-fail';
+                        badgeLabel = 'SKIP';
+                        break;
+                    case 'retry':
+                        badgeClass = 'log-error';
+                        badgeLabel = 'RETRY';
+                        break;
+                    default:
+                        badgeClass = 'log-fail';
+                        badgeLabel = type.toUpperCase();
+                }
+
+                let extra = '';
+                if (isCustom) {
+                    extra = ' <span style="color:#3b82f6;font-size:10px;">[CUSTOM]</span>';
+                }
+
+                li.className = badgeClass;
+                li.innerHTML = `${tsSpan}<span class="badge">${badgeLabel}</span><span class="log-code">${code}${extra}</span>`;
+
+                outputList.appendChild(li);
+
+                // Cap log entries
+                state.entries.push({ code, type, ts, isCustom });
+                while (outputList.children.length > MAX_LOG_ENTRIES) {
+                    outputList.removeChild(outputList.firstChild);
+                }
+                while (state.entries.length > MAX_LOG_ENTRIES) {
+                    state.entries.shift();
+                }
+
+                // Auto-scroll
+                terminalScreen.scrollTop = terminalScreen.scrollHeight;
+
+                // Update log count
+                logCountEl.textContent = outputList.children.length + ' entries';
+            }
+
+            function clearConsole() {
+                outputList.innerHTML = '';
+                state.entries = [];
+                logCountEl.textContent = '0 entries';
+                // Restore empty state
+                const empty = document.createElement('li');
+                empty.className = 'console-empty';
+                empty.innerHTML = '<span class="icon">⚡</span>Console cleared.';
+                outputList.appendChild(empty);
+                saveState();
+            }
+
+            // ============================================================
+            //  STATS UPDATE
+            // ============================================================
+            function updateStats(isCustom) {
+                hitsEl.textContent     = state.hitCount;
+                failsEl.textContent    = state.failCount;
+                errorsEl.textContent   = state.errorCount;
+                skippedEl.textContent  = state.skippedCount;
+                retriesEl.textContent  = state.retryCount;
+                customEl.textContent   = state.customCount;
+                checkedEl.textContent  = state.checkedCount;
+
+                // CPM – real calculation
+                const nowMs = now();
+                cpmTimestamps.push(nowMs);
+                // Keep only last 60 seconds
+                while (cpmTimestamps.length > 0 && cpmTimestamps[0] < nowMs - 60000) {
+                    cpmTimestamps.shift();
+                }
+                // CPM = count in last 60s
+                const cpm = cpmTimestamps.length;
+                cpmEl.textContent = cpm;
+
+                // Progress: asymptotic toward 100%
+                const pct = Math.min(99.9, (state.checkedCount / (state.checkedCount + 50)) * 100);
+                const pctStr = Math.floor(pct) + '%';
+                progressFill.style.width = pctStr;
+                progressLabel.textContent = pctStr;
+
+                // Chart – push hits ratio as percentage
+                const total = state.hitCount + state.failCount;
+                if (total > 0) {
+                    const ratio = (state.hitCount / total) * 100;
+                    pushChartPoint(Math.round(ratio * 10) / 10);
+                }
+
+                if (isCustom) {
+                    customEl.textContent = state.customCount;
+                }
+
+                saveState();
+            }
+
+            // ============================================================
+            //  VALIDATE ONE
+            // ============================================================
+            function validateOne() {
+                const code = generateGiftCard();
+                const outcome = simulateOutcome();
+                let isCustom = false;
+
+                switch (outcome) {
+                    case 'hit':
+                        state.hitCount++;
+                        if (Math.random() < CUSTOM_RATE_ON_HIT) {
+                            state.customCount++;
+                            isCustom = true;
+                        }
+                        break;
+                    case 'fail':
+                        state.failCount++;
+                        break;
+                    case 'error':
+                        state.errorCount++;
+                        break;
+                    case 'skipped':
+                        state.skippedCount++;
+                        break;
+                    case 'retry':
+                        state.retryCount++;
+                        break;
+                }
+
+                state.checkedCount++;
+                appendLog(code, outcome, isCustom);
+                updateStats(isCustom);
+            }
+
+            // ============================================================
+            //  AUDIT SINGLE
+            // ============================================================
+            function auditSingle() {
+                if (batchBtn.disabled) return; // batch in progress
+                validateOne();
+            }
+
+            // ============================================================
+            //  BATCH VALIDATION
+            // ============================================================
+            function runBatchValidation() {
+                let count = parseInt(batchInput.value, 10);
+                if (isNaN(count) || count < 1) count = 10;
+                if (count > 500) count = 500;
+
+                batchBtn.disabled = true;
+                auditBtn.disabled = true;
+                batchInput.disabled = true;
+
+                // Show spinner on button
+                batchBtn.innerHTML = '<span class="spinner"></span> VALIDATING…';
+
+                let i = 0;
+                const interval = 60; // ms between each code
+                let lastTick = now();
+
+                function tick() {
+                    const nowTick = now();
+                    const elapsed = nowTick - lastTick;
+
+                    if (i < count) {
+                        validateOne();
+                        i++;
+
+                        // Update progress on button
+                        const pct = Math.floor((i / count) * 100);
+                        batchBtn.innerHTML = `<span class="spinner"></span> ${pct}%`;
+
+                        lastTick = nowTick;
+                        const delay = Math.max(10, interval - (nowTick - lastTick));
+                        setTimeout(tick, delay);
+                    } else {
+                        // Done
+                        batchBtn.disabled = false;
+                        auditBtn.disabled = false;
+                        batchInput.disabled = false;
+                        batchBtn.textContent = 'ALLOCATE BATCH';
+                        batchBtn.focus();
+                    }
+                }
+
+                tick();
+            }
+
+            // ============================================================
+            //  CSV EXPORT
+            // ============================================================
+            function exportCSV() {
+                const headers = 'Timestamp,Code,Result,Custom';
+                const rows = state.entries.map(e => {
+                    const ts = e.ts || '';
+                    const code = e.code || '';
+                    const result = e.type || '';
+                    const custom = e.isCustom ? 'Yes' : 'No';
+                    return `${ts},${code},${result},${custom}`;
+                });
+
+                const csv = [headers, ...rows].join('\n');
+                const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = `gc-validation-${new Date().toISOString().slice(0, 10)}.csv`;
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+                URL.revokeObjectURL(url);
+            }
+
+            // ============================================================
+            //  REHYDRATE FROM LOCALSTORAGE
+            // ============================================================
+            function rehydrateFromState() {
+                updateStats(false);
+
+                // Restore console entries from saved state
+                if (state.entries.length > 0) {
+                    if (emptyMsg && emptyMsg.parentNode) emptyMsg.remove();
+                    state.entries.forEach(entry => {
+                        const li = document.createElement('li');
+                        const tsSpan = `<span class="log-ts">${entry.ts || ''}</span>`;
+                        let badgeClass, badgeLabel;
+                        switch (entry.type) {
+                            case 'hit':    badgeClass = 'log-hit';  badgeLabel = 'HIT';    break;
+                            case 'fail':   badgeClass = 'log-fail'; badgeLabel = 'FAIL';   break;
+                            case 'error':  badgeClass = 'log-error';badgeLabel = 'ERROR';  break;
+                            case 'skipped':badgeClass = 'log-fail'; badgeLabel = 'SKIP';   break;
+                            case 'retry':  badgeClass = 'log-error';badgeLabel = 'RETRY';  break;
+                            default:       badgeClass = 'log-fail'; badgeLabel = entry.type.toUpperCase();
+                        }
+                        let extra = '';
+                        if (entry.isCustom) extra = ' <span style="color:#3b82f6;font-size:10px;">[CUSTOM]</span>';
+                        li.className = badgeClass;
+                        li.innerHTML = `${tsSpan}<span class="badge">${badgeLabel}</span><span class="log-code">${entry.code || ''}${extra}</span>`;
+                        outputList.appendChild(li);
+                    });
+                    logCountEl.textContent = outputList.children.length + ' entries';
+                }
+
+                // Restore chart
+                if (state.chartData.length > 0) {
+                    chartData = state.chartData;
+                    if (chartCtx) drawChart();
+                }
+            }
+
+            // ============================================================
+            //  KEYBOARD SHORTCUTS
+            // ============================================================
+            document.addEventListener('keydown', (e) => {
+                // Don't intercept if typing in the batch input
+                if (e.target === batchInput) {
+                    if (e.key === 'Enter') {
+                        e.preventDefault();
+                        runBatchValidation();
+                    }
+                    return;
+                }
+
+                if (e.key === ' ' || e.key === 'Space') {
+                    e.preventDefault();
+                    auditSingle();
+                }
+                if (e.key === 'Enter') {
+                    e.preventDefault();
+                    runBatchValidation();
+                }
+            });
+
+            // ============================================================
+            //  WINDOW EVENTS
+            // ============================================================
+            let resizeTimer;
+            window.addEventListener('resize', () => {
+                clearTimeout(resizeTimer);
+                resizeTimer = setTimeout(() => {
+                    initChart();
+                }, 150);
+            });
+
+            // ============================================================
+            //  INIT
+            // ============================================================
+            function init() {
+                initChart();
+                rehydrateFromState();
+
+                // Save state periodically
+                setInterval(saveState, 30000);
+            }
+
+            // Boot
+            if (document.readyState === 'loading') {
+                document.addEventListener('DOMContentLoaded', init);
+            } else {
+                init();
+            }
+
+        })();
     </script>
 </body>
 </html>
