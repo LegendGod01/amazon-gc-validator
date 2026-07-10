@@ -823,7 +823,8 @@
                     }
                     return r;
                 };
-                return `${randStr(4)}-${randStr(7)}-${randStr(4)}`;
+                // Amazon uses 14-character codes in format: XXXX-XXXXXX-XXXX
+                return `${randStr(4)}-${randStr(6)}-${randStr(4)}`;
             }
 
             function simulateOutcome() {
