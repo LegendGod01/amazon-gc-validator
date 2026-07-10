@@ -1,0 +1,15 @@
+{
+  "name": "amazon-gc-validator",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Amazon Gift Card Code Validator - Mock/Simulation Tool",
+  "scripts": {
+    "install": "echo 'No dependencies needed. This is a static HTML project.'",
+    "dev": "npx serve . -p 8080 --no-clipboard --single",
+    "preview": "npx serve . -p 8080 --no-clipboard --single",
+    "build": "echo 'No build step needed. This is a static HTML project.'",
+    "start": "npx serve . -p 8080 --no-clipboard --single"
+  },
+  "keywords": ["amazon", "gift-card", "validator", "simulation"],
+  "license": "MIT"
+}
